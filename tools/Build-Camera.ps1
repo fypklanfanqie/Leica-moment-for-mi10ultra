@@ -1,10 +1,10 @@
 param(
     [string]$Sdk = "$env:LOCALAPPDATA\Android\Sdk",
     [string]$BaseApk = (Join-Path $PSScriptRoot '..\downloads\Leica-R1-e.apk'),
-    [string]$OutputName = 'Leica-R1-e-cas-experimental-8.apk',
+    [string]$OutputName = 'Leica-R1-e-cas-local.apk',
     [switch]$IncludeCpu = $true,
     [switch]$MonopanBridge,
-    [string[]]$SpillClasses = @('Lu6/f;','Lj9/e;')
+    [string[]]$SpillClasses = @('Lu6/f;','Lj9/e;','LT3/a;','LH4/c0;','Lcom/android/camera/data/data/i;','LB2/c;','LH4/Z;')
 )
 $ErrorActionPreference = 'Stop'
 if (-not $IncludeCpu) { throw 'Current cas style patch requires the CPU helper and model assets' }
