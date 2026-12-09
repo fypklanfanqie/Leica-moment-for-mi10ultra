@@ -10,6 +10,8 @@
 
 .field private static final pool:Ljava/util/concurrent/ExecutorService;
 
+.field private static workers:I = 0x6
+
 
 # direct methods
 .method static constructor <clinit>()V
@@ -20,18 +22,12 @@
 
     invoke-direct {v0}, Lorg/haotian/palette/FastMadrid$2;-><init>()V
 
-    const/4 v1, 0x6
+    # Shader workers only hold 128 rows each; they do not allocate ORT sessions.
+    invoke-static {}, Lorg/haotian/palette/FastMadrid;->resolveWorkers()I
 
-    # cas: serialize existing work items; leave all pixel/tile algorithms intact.
-    invoke-static {}, Lorg/haotian/leicaport/CasCompat;->isCas()Z
+    move-result v1
 
-    move-result v2
-
-    if-eqz v2, :cas_pool_size_ready
-
-    const/4 v1, 0x1
-
-    :cas_pool_size_ready
+    sput v1, Lorg/haotian/palette/FastMadrid;->workers:I
 
     invoke-static {v1, v0}, Ljava/util/concurrent/Executors;->newFixedThreadPool(ILjava/util/concurrent/ThreadFactory;)Ljava/util/concurrent/ExecutorService;
 
@@ -51,7 +47,77 @@
     return-void
 .end method
 
+.method private static resolveWorkers()I
+    .registers 3
+
+    invoke-static {}, Lorg/haotian/leicaport/CasCompat;->isCas()Z
+    move-result v0
+    if-eqz v0, :madrid_original_workers
+
+    :try_start_workers
+    new-instance v0, Ljava/io/File;
+    const-string v1, "/storage/emulated/0/Android/data/com.starry.leica/files/madrid_serial.flag"
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+    move-result v0
+    if-nez v0, :madrid_serial_workers
+    invoke-static {}, Ljava/lang/Runtime;->getRuntime()Ljava/lang/Runtime;
+    move-result-object v0
+    invoke-virtual {v0}, Ljava/lang/Runtime;->availableProcessors()I
+    move-result v0
+    :try_end_workers
+    .catch Ljava/lang/Exception; {:try_start_workers .. :try_end_workers} :madrid_workers_failed
+    .catch Ljava/lang/LinkageError; {:try_start_workers .. :try_end_workers} :madrid_workers_failed
+    const/4 v1, 0x2
+    if-lt v0, v1, :madrid_serial_workers
+    return v1
+
+    :madrid_workers_failed
+    move-exception v0
+    :madrid_serial_workers
+    const/4 v0, 0x1
+    return v0
+
+    :madrid_original_workers
+    const/4 v0, 0x6
+    return v0
+.end method
+
 .method public static apply(Landroid/graphics/Bitmap;F)Z
+    .registers 9
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+    move-result-wide v0
+    invoke-static {p0, p1}, Lorg/haotian/palette/FastMadrid;->applyInternal(Landroid/graphics/Bitmap;F)Z
+    move-result v2
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+    move-result-wide v3
+    sub-long/2addr v3, v0
+
+    invoke-static {}, Lorg/haotian/leicaport/CasCompat;->isCas()Z
+    move-result v0
+    if-eqz v0, :madrid_timed_return
+    new-instance v0, Ljava/lang/StringBuilder;
+    const-string v1, "FAST_MADRID elapsedMs="
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v3, v4}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v1, " ok="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    const-string v1, " poolWorkers="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    sget v1, Lorg/haotian/palette/FastMadrid;->workers:I
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "HaotianTiming"
+    invoke-static {v1, v0}, Lorg/haotian/leicaport/HaotianPort;->logI(Ljava/lang/String;Ljava/lang/String;)I
+
+    :madrid_timed_return
+    return v2
+.end method
+
+.method private static applyInternal(Landroid/graphics/Bitmap;F)Z
     .registers 15
 
     const/4 v1, 0x0
