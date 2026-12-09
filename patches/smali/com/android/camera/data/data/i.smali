@@ -5426,19 +5426,22 @@
     invoke-static {p0}, Lorg/haotian/leicaport/CasCompat;->isMode256Rear(I)Z
     move-result v2
     if-eqz v2, :cas256_t_done
-    const/4 v2, 0x4
+    const/4 v2, 0x5
     new-array v2, v2, [F
-    const v3, 0x3f19999a    # 0.6f
+    const/high16 v3, 0x3f000000    # full ultrawide: 0.5f
     const/4 v0, 0x0
     aput v3, v2, v0
-    const/high16 v3, 0x3f800000    # 1.0f
+    const v3, 0x3f19999a    # same ultrawide with 1.2x crop: 0.6f
     const/4 v0, 0x1
     aput v3, v2, v0
-    const/high16 v3, 0x40000000    # 2.0f
+    const/high16 v3, 0x3f800000    # 1.0f
     const/4 v0, 0x2
     aput v3, v2, v0
-    const/high16 v3, 0x40a00000    # 5.0f
+    const/high16 v3, 0x40000000    # 2.0f
     const/4 v0, 0x3
+    aput v3, v2, v0
+    const/high16 v3, 0x40a00000    # 5.0f
+    const/4 v0, 0x4
     aput v3, v2, v0
     return-object v2
     :cas256_t_done

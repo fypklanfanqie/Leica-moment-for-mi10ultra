@@ -315,7 +315,7 @@
     const/high16 v0, 0x40000000
     goto :zoom_done
     :ultra
-    const v0, 0x3f19999a
+    const/high16 v0, 0x3f000000    # full ultrawide view: 0.5f
     goto :zoom_done
     :long_tele
     const/high16 v0, 0x40a00000
@@ -347,7 +347,8 @@
 .end method
 
 # Resolve cas Legendary global zoom ratios to an already validated physical rear sensor.
-# Boundaries match the four rear optical bases: 0.6x, 1x, 2x and 5x.
+# Boundaries match the four rear optical bases: 0.5x, 1x, 2x and 5x.
+# The 0.6x shortcut uses the same ultrawide sensor with local 1.2x crop.
 .method public static selectLensForZoom(F)I
     .registers 6
     const/high16 v0, 0x40a00000    # 5.0f
@@ -417,7 +418,7 @@
     const/high16 v1, 0x40000000    # 2.0f
     goto :local_scale
     :local_ultra
-    const v1, 0x3f19999a    # 0.6f
+    const/high16 v1, 0x3f000000    # full ultrawide base: 0.5f
     goto :local_scale
     :local_long_tele
     const/high16 v1, 0x40a00000    # 5.0f

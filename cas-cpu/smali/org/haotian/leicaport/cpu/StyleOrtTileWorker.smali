@@ -27,6 +27,8 @@
 
 .field private final mOutputScratch:[F
 
+.field private mPinnedState:[Ljava/lang/Object;
+
 .field private final mNumCols:I
 
 .field private final mRowOut:[B
@@ -137,7 +139,7 @@
 .end method
 
 .method private runTile(I)Z
-    .registers 12
+    .registers 16
 
     .line 86
     const-string v0, "StyleOrtExecutor"
@@ -151,6 +153,10 @@
     const/4 v2, 0x0
 
     :try_start_0
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtimeNanos()J
+
+    move-result-wide v10
+
     iget-object v3, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mStyledSmall:[B
 
     iget-object v4, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mBig:[B
@@ -165,6 +171,40 @@
 
     iget-object v9, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mInputScratch:[F
     invoke-static/range {v3 .. v9}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->fillColorfixTileClean([B[B[BLjava/nio/FloatBuffer;II[F)V
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtimeNanos()J
+
+    move-result-wide v12
+
+    sub-long/2addr v12, v10
+
+    const/4 v4, 0x0
+
+    invoke-static {v4, v12, v13}, Lorg/haotian/leicaport/CasOrtSupport;->tilePhase(IJ)V
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtimeNanos()J
+
+    move-result-wide v10
+
+    iget-object v3, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mPinnedState:[Ljava/lang/Object;
+
+    if-eqz v3, :original_tile_run
+
+    iget-object v4, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mSession:Ljava/lang/Object;
+
+    iget v5, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mTy:I
+
+    move v6, p1
+
+    invoke-static {v3, v4, v5, v6}, Lorg/haotian/leicaport/CasOrtSupport;->runPinned([Ljava/lang/Object;Ljava/lang/Object;II)Ljava/nio/FloatBuffer;
+
+    move-result-object v4
+
+    const/4 v3, 0x0
+
+    goto :tile_output_ready
+
+    :original_tile_run
 
     .line 90
     iget-object v3, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mMk:Ljava/lang/reflect/Method;
@@ -224,6 +264,21 @@
 
     move-result-object v4
 
+    :tile_output_ready
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtimeNanos()J
+
+    move-result-wide v12
+
+    sub-long/2addr v12, v10
+
+    const/4 v5, 0x1
+
+    invoke-static {v5, v12, v13}, Lorg/haotian/leicaport/CasOrtSupport;->tilePhase(IJ)V
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtimeNanos()J
+
+    move-result-wide v10
+
     .line 95
     const v5, 0xd8c00
 
@@ -260,6 +315,16 @@
     move v7, p1
     iget-object v8, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mOutputScratch:[F
     invoke-static/range {v4 .. v8}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->writeTileCenterToRow(Ljava/nio/FloatBuffer;[BII[F)V
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtimeNanos()J
+
+    move-result-wide v12
+
+    sub-long/2addr v12, v10
+
+    const/4 v5, 0x2
+
+    invoke-static {v5, v12, v13}, Lorg/haotian/leicaport/CasOrtSupport;->tilePhase(IJ)V
 
     .line 100
     invoke-static {}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->onColorfixTileDone()V
@@ -379,7 +444,7 @@
 
 # virtual methods
 .method public run()V
-    .registers 3
+    .registers 5
 
     .line 69
     const/4 v0, -0x1
@@ -398,6 +463,20 @@
 
     .line 72
     :goto_0
+    :pinned_run_start
+    iget-object v0, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mEnv:Ljava/lang/Object;
+
+    iget-object v1, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mSession:Ljava/lang/Object;
+
+    iget-object v2, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mFb:Ljava/nio/FloatBuffer;
+
+    invoke-static {v0, v1, v2}, Lorg/haotian/leicaport/CasOrtSupport;->preparePinned(Ljava/lang/Object;Ljava/lang/Object;Ljava/nio/FloatBuffer;)[Ljava/lang/Object;
+
+    move-result-object v0
+
+    iput-object v0, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mPinnedState:[Ljava/lang/Object;
+
+    :row_next_tile
     iget-object v0, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mFailed:Ljava/util/concurrent/atomic/AtomicBoolean;
 
     invoke-virtual {v0}, Ljava/util/concurrent/atomic/AtomicBoolean;->get()Z
@@ -444,10 +523,38 @@
 
     .line 82
     :cond_1
-    goto :goto_0
+    goto :row_next_tile
 
     .line 83
     :cond_2
     :goto_1
+    :pinned_run_end
+    .catchall {:pinned_run_start .. :pinned_run_end} :pinned_run_failure
+
+    iget-object v0, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mPinnedState:[Ljava/lang/Object;
+
+    invoke-static {v0}, Lorg/haotian/leicaport/CasOrtSupport;->closePinned([Ljava/lang/Object;)V
+
+    return-void
+
+    :pinned_run_failure
+    move-exception v3
+
+    iget-object v0, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mFailed:Ljava/util/concurrent/atomic/AtomicBoolean;
+
+    const/4 v1, 0x1
+
+    invoke-virtual {v0, v1}, Ljava/util/concurrent/atomic/AtomicBoolean;->set(Z)V
+
+    iget-object v0, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mPinnedState:[Ljava/lang/Object;
+
+    invoke-static {v0}, Lorg/haotian/leicaport/CasOrtSupport;->closePinned([Ljava/lang/Object;)V
+
+    const-string v0, "StyleOrtExecutor"
+
+    const-string v1, "Colorfix row worker failed"
+
+    invoke-static {v0, v1, v3}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
     return-void
 .end method

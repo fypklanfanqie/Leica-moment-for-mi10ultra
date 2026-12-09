@@ -11,6 +11,7 @@ import zipfile
 BASE_SHA256 = "2cb062b7021b42e5ad284026d5f220d73057c38a2cbfe859f59783f48192b7bb"
 CPU_CLASSES = {
     b"Lorg/haotian/leicaport/CasOrtSupport;",
+    b"Lorg/haotian/leicaport/CasProgressNotification;",
     b"Lorg/haotian/leicaport/cpu/StyleOrtExecutor;",
     b"Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;",
     b"Lorg/haotian/leicaport/cpu/OrtModelAssets;",

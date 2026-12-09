@@ -1,0 +1,94 @@
+{
+  "apk": "Leica-R1-e-cas-experimental-14-ultrawide.apk",
+  "apk_sha256": "7a2c7cf3ae2b054c5ab23337f528aa29c84f3ad803f88d9d6144ec633be44c6a",
+  "base_sha256": "2cb062b7021b42e5ad284026d5f220d73057c38a2cbfe859f59783f48192b7bb",
+  "sources_sha256": {
+    "cas-cpu/AssembleCpu.java": "636166a26b983ce322a82d4ee72d6647e4d107f3a8936226a685063dcdcae1d3",
+    "cas-cpu/Build.ps1": "e5e4d7acc9f0f2f836758395d1a2e68524d2b73322eda220da42a257f2f26270",
+    "cas-cpu/ort_manifest.json": "0e22e1fa6c4487347a2cfbc1afb48294133b23c7ab41268130b98f63aeffce9b",
+    "cas-cpu/smali/org/haotian/leicaport/cpu/OrtModelAssets.smali": "778401efbcabb3ef819b37bea8adbd992ab8cb21bb6b1887f89b3bb1be1881d4",
+    "cas-cpu/smali/org/haotian/leicaport/cpu/StyleOrtExecutor.smali": "0473191713090e67e516d54c475094af777f8c5b6a056bf36ca8771e7b935133",
+    "cas-cpu/smali/org/haotian/leicaport/cpu/StyleOrtTileWorker.smali": "8cc9c858f5043d8cf81d161add9c0cc2b79f7c8a9072665a97ff00106ac2c1c9",
+    "cas-cpu/src/org/haotian/leicaport/CasOrtSupport.java": "d04b3f149d8b27edcad8a2e8976c70dec19c6b05e7ac56fd540edb104738db78",
+    "cas-cpu/src/org/haotian/leicaport/CasProgressNotification.java": "ec3a248a59615c0b845afbe204c67d26b2195a9ec2ea9555e08c4bcd289681e1",
+    "Leica-Instant-for-haotian/tools/DexTools.java": "7a6a49ba7552a7d560c6bd3cb8bf372bfb2bd048734e8041c623ebb390f1452d",
+    "patches/native/monopan_bridge.c": "d51d3982b9d1ba5734a3ab772f016a914ba77d263eba81a4a57ffb9cb26c2ed2",
+    "patches/native/monopan_protocol.h": "e5d921aef58020965d47959d58fc357afb0fccdb61d0e21978dbe74b7242bdfa",
+    "patches/patch_native_watchdogs.py": "26cb8df0e30922a47aedcb60f895aa4ba7bd24906e75d7a21a2f4db932849fa8",
+    "patches/smali/B2/c.smali": "c82deeccc60e51b4e8bc5f6e6cf83c08324b6cd0b85b11a0e11e84fd3ce71218",
+    "patches/smali/com/android/camera/data/data/i.smali": "fc1f053ca220d4a21d7780296a0b3435d07b678cc5964dfffbb72d7c0d80608e",
+    "patches/smali/com/codex/leicaapp/LegendaryPostProcessor.smali": "c03514ca71359743ade71d73c6dfc7294812bc55f7a181cc1dcbc1d7219005fb",
+    "patches/smali/com/codex/leicaapp/LeicaQuality.smali": "4586298096d0fbf95ab12000bd989c74766e42364e4ad70accda804992535124",
+    "patches/smali/com/codex/leicaapp/SmoothZoom.smali": "e8368a66dff117654213604a61498618b8453c7e0d413dd0f18a190e4f55641c",
+    "patches/smali/com/codex/leicaapp/SoftwareRaw.smali": "45a128d4dc1c688e4ee438cff58636b1c851cfeebc4abb1b0d92d3f7808171fa",
+    "patches/smali/H4/c0.smali": "dbb01cd68087d54668245b526c0a15c80624cbdd59719499f424e9b37995c1c2",
+    "patches/smali/H4/Z.smali": "c8a978f26515cf16efbf4176de346ffc7358551a6c5027eddfdc7ce52417b436",
+    "patches/smali/j9/e.smali": "e897948549724ff7435763917b1179a3a00cdb0cc97226bac8ecbd13990a53c9",
+    "patches/smali/LT3/a.smali": "f5c76653602e76d4ea125be8408e69fef97c9ef2c91277f5b825ff646c2171ee",
+    "patches/smali/org/haotian/leicaport/CasCompat.smali": "5b750c16c9396972bb5e2fdfa7a5105b17fe735f9f8b4243893913457238aa95",
+    "patches/smali/org/haotian/leicaport/HaotianPort.smali": "2b69fcc05f53dfe8465c0727ae9ed245dbdfb31dfa498c50ca87c81d7cf6550b",
+    "patches/smali/org/haotian/palette/FastMadrid.smali": "d68e7aef75fbf7ac095593bcb550a76bf0a4b0a049bcea9c826de43da2acadcd",
+    "patches/smali/org/haotian/palette/MotionEncoder.smali": "32112343df3c57cb9275ada03193a44a54512113983f90241de8a2b47f434aa0",
+    "patches/smali/org/haotian/palette/MotionPhoto.smali": "c020e98a25daa87f019a18b81906ecb86decf23571879a87142912256f5e6120",
+    "patches/smali/org/haotian/palette/PalettePreview.smali": "bfe852468b9c3d9b973ab38011a73e6f01b67ed762b68fcbd757453187ebc1c1",
+    "patches/smali/org/haotian/palette/PhotoOnly.smali": "9a68a8ee7cc6367857e6dea2fa44778715fabca276cb138ad6eebad7a5869793",
+    "patches/smali/org/haotian/palette/ProMode.smali": "d993625873a91080a2d8494932c97ef765f6601c103cba59c111e054dc37221f",
+    "patches/smali/org/haotian/palette/SkinParallel.smali": "263875b03f508e6654bce4cb395eaaa70332de5b8c84c8aff2102b3490d04d19",
+    "patches/smali/org/haotian/palette/StyleOrientation.smali": "8c731335292be25ada55aaa6d0d727694ae0e0d9d45a6c421ae8cf5dfd7ae790",
+    "patches/smali/p7/g.smali": "044edf64672b9b7e7c49c977e847015c602605ff3a5928752f7166d422c7665e",
+    "patches/smali/r2/v.smali": "a5fca9e765126255a39274e7481b97a8c155fb746d4bce6e0cd92e3a80aec55b",
+    "patches/smali/u6/f.smali": "c2271db39790afbb50043677b4d4b78d991c5f80418bbd9525fe165a935d3d26",
+    "tools/Build-Camera.ps1": "ca71e6c03fe5e5767f346106668d05c6696b7d326b64f4e2a981d20f399afad4",
+    "tools/Build-MonopanRunner.ps1": "3c22d47246f6b3491d23eb12d1ab0f234aed321de796c6193bf806ce213f4134",
+    "tools/DumpDexClasses.java": "e86ceec04a087ea735ac381141ab7fd883effb9c3a35aec9ba384ee956ddfd77",
+    "tools/InspectCameraDex.java": "92c1e143381a2de15a8949b066f1d036c679c69d458237491971f2478e178f5c",
+    "tools/PatchCameraDex.java": "9feb3dbdb55d0d75f716a6c632198deede841fc6052feaa47df0b4604b1d58c7",
+    "tools/repack_camera.py": "1baf6aa9fa5155f32bfc713c17bd2666f5a39569cc152ab33d93a275b2ef29d4"
+  },
+  "generated_sources_sha256": {
+    "cas-cpu/smali/org/haotian/leicaport/CasOrtSupport.smali": "121cc20a706b9d028a33ba01a11966e8210bb02c920e2acec34aa4ef794f45b2",
+    "cas-cpu/smali/org/haotian/leicaport/CasProgressNotification.smali": "84bfa890a8484d2329b806bf3694e6fc944b14ac541ff654e97f5c5dc14e39ce"
+  },
+  "sources_captured_utc": "2026-12-09T16:31:49.4553901+00:00",
+  "sources_verified_unchanged": true,
+  "dex_inventory": {
+    "original_classes": 34698,
+    "output_classes": 34704,
+    "dex_count": 17,
+    "relocated_classes": [
+      "Lj9/e;",
+      "Lu6/f;"
+    ],
+    "duplicate_definitions": 0
+  },
+  "signer_certificate_sha256": "70ede36a5c1f45693b2486b5f6c6f2fedb7c2bf92765f3f63fc704cf6db33304",
+  "device_validation": {
+    "device": "cas",
+    "buttons": [
+      0.5,
+      0.6,
+      1,
+      2,
+      5
+    ],
+    "full_view_05": true,
+    "cropped_view_06": true,
+    "both_saved_decoded_size": [
+      4032,
+      3024
+    ],
+    "focal_length_mm": 1.95,
+    "physical_switch_ids": [
+      0,
+      2,
+      4,
+      3
+    ],
+    "original_core_ok": true,
+    "processing_notification_shown_and_removed": true,
+    "colorfixMs": 206355,
+    "styleMs": 7780,
+    "totalMs": 215797,
+    "performance_improvement_verified": false
+  }
+}

@@ -93,6 +93,24 @@ layout, alignment, and signature. It does not install the APK or perform a
 phone test. A different local signing key and packaging metadata mean the
 signed APK need not have the historical build11 hash.
 
+Before compilation, `Build-Camera.ps1` records every source input in
+`analysis/<build stage>/sources-before-build.json`. This includes the Java/Smali
+patches, DEX tools, CPU assembler, native C/header inputs when selected, build
+scripts, repacker, and CPU model manifest. It checks file inventory and hashes
+again before signing and after signature/alignment verification. An added,
+removed, or modified source aborts the build; the signed APK stays in the
+temporary stage instead of being published to `dist/`.
+
+The successful `*-build.json` report's `sources_sha256` contains those original
+input hashes, with `sources_captured_utc` and `sources_verified_unchanged`.
+`cas-cpu/smali/org/haotian/leicaport/CasOrtSupport.smali` and
+`CasProgressNotification.smali` are generated from their recorded Java sources
+by the CPU build. Their digests are captured after assembly under
+`generated_sources_sha256` and checked before publication; they are excluded
+from the immutable input inventory. Keep the working tree unchanged throughout
+each build. These guards compare snapshots at the stated checkpoints; they do
+not freeze source files against edits that are reverted between checks.
+
 `docs/build11-provenance.json` records the historical build11 artifact and
 source hashes before publication tooling was added. It is a historical record,
 not a hash manifest for later revisions. M10R speed and 0.5x switching still

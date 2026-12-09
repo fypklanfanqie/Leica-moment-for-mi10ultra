@@ -2008,7 +2008,19 @@
 .end method
 
 .method public static processLegendaryChained([BLjava/lang/Object;)[B
-    .registers 7
+    .registers 9
+
+    sget-object v0, Lcom/codex/leicaapp/LegendaryPostProcessor;->appContext:Landroid/content/Context;
+
+    invoke-static {v0}, Lorg/haotian/leicaport/CasProgressNotification;->start(Landroid/content/Context;)V
+
+    const/4 v0, 0x2
+
+    const-string v1, "Preparing photo"
+
+    invoke-static {v0, v1}, Lorg/haotian/leicaport/CasProgressNotification;->update(ILjava/lang/String;)V
+
+    :try_start_notification_pipeline
 
     invoke-static {}, Lorg/haotian/palette/PaletteEngine;->begin()V
 
@@ -2042,15 +2054,33 @@
 
     if-ne v1, v3, :cond_0
 
+    const/16 v0, 0x14
+
+    const-string v1, "Preparing Leica style"
+
+    invoke-static {v0, v1}, Lorg/haotian/leicaport/CasProgressNotification;->update(ILjava/lang/String;)V
+
     invoke-static {p0, p1}, Lcom/codex/leicaapp/LegendaryPostProcessor;->madridStyle([BLjava/lang/Object;)[B
 
     move-result-object v2
 
     invoke-static {p0}, Lcom/codex/leicaapp/LeicaProbe;->in([B)V
 
+    const/16 v0, 0x28
+
+    const-string v1, "Running Leica filter"
+
+    invoke-static {v0, v1}, Lorg/haotian/leicaport/CasProgressNotification;->update(ILjava/lang/String;)V
+
     invoke-static {v2, p1}, Lcom/codex/leicaapp/LegendaryPostProcessor;->processProbeOrig([BLjava/lang/Object;)[B
 
     move-result-object v0
+
+    const/16 v1, 0x5f
+
+    const-string v3, "Finishing color and HDR"
+
+    invoke-static {v1, v3}, Lorg/haotian/leicaport/CasProgressNotification;->update(ILjava/lang/String;)V
 
     invoke-static {v0, p1}, Lcom/codex/leicaapp/LegendaryPostProcessor;->madridShade([BLjava/lang/Object;)[B
 
@@ -2059,6 +2089,14 @@
     invoke-static {v0}, Lcom/codex/leicaapp/LeicaProbe;->out([B)V
 
     invoke-static {}, Lorg/haotian/palette/PaletteEngine;->end()V
+
+    const/16 v1, 0x64
+
+    const-string v2, "Photo ready"
+
+    invoke-static {v1, v2}, Lorg/haotian/leicaport/CasProgressNotification;->update(ILjava/lang/String;)V
+
+    invoke-static {}, Lorg/haotian/leicaport/CasProgressNotification;->finish()V
 
     return-object v0
 
@@ -2091,7 +2129,35 @@
 
     invoke-static {}, Lorg/haotian/palette/PaletteEngine;->end()V
 
+    invoke-static {}, Lorg/haotian/leicaport/CasProgressNotification;->finish()V
+
     return-object v0
+
+    :try_end_notification_pipeline
+
+    .catchall {:try_start_notification_pipeline .. :try_end_notification_pipeline} :notification_pipeline_failed
+
+    :notification_pipeline_failed
+
+    move-exception v0
+
+    invoke-static {}, Lorg/haotian/leicaport/CasProgressNotification;->finish()V
+
+    :try_start_palette_cleanup
+
+    invoke-static {}, Lorg/haotian/palette/PaletteEngine;->end()V
+
+    :try_end_palette_cleanup
+
+    .catchall {:try_start_palette_cleanup .. :try_end_palette_cleanup} :notification_palette_cleanup_failed
+
+    throw v0
+
+    :notification_palette_cleanup_failed
+
+    move-exception v1
+
+    throw v0
 .end method
 
 .method public static processProbeOrig([BLjava/lang/Object;)[B
@@ -2143,7 +2209,7 @@
 .end method
 
 .method public static processProbeSource([BLjava/lang/Object;)[B
-    .registers 35
+    .registers 37
 
     invoke-static {}, Lcom/codex/leicaapp/LeicaProbe;->pEnter()V
 
@@ -3056,6 +3122,12 @@
 
     move/from16 v26, v1
 
+    const/16 v33, 0x3c
+
+    const-string v34, "Applying M3 filter"
+
+    invoke-static/range {v33 .. v34}, Lorg/haotian/leicaport/CasProgressNotification;->update(ILjava/lang/String;)V
+
     invoke-static {}, Lcom/codex/leicaapp/LeicaProbe;->pOriginalLUT()V
 
     invoke-static/range {v21 .. v26}, Lcom/codex/leicaapp/LegendaryPostProcessor;->applyOriginalFilter(Landroid/graphics/Bitmap;Ljava/lang/String;FFFF)Z
@@ -3063,6 +3135,12 @@
     move-result v0
 
     if-eqz v0, :cond_17
+
+    const/16 v33, 0x50
+
+    const-string v34, "Completing M3 monochrome"
+
+    invoke-static/range {v33 .. v34}, Lorg/haotian/leicaport/CasProgressNotification;->update(ILjava/lang/String;)V
 
     sget-object v0, Lcom/codex/leicaapp/LegendaryPostProcessor;->monopanRunner:Ljava/lang/String;
 
@@ -3075,6 +3153,12 @@
     invoke-static {v0}, Lorg/haotian/leicaport/HaotianPort;->monoResult(Z)V
 
     if-eqz v0, :cond_17
+
+    const/16 v33, 0x5a
+
+    const-string v34, "M3 monochrome complete"
+
+    invoke-static/range {v33 .. v34}, Lorg/haotian/leicaport/CasProgressNotification;->update(ILjava/lang/String;)V
 
     const/4 v13, 0x1
 
@@ -3109,6 +3193,12 @@
     move/from16 v13, v30
 
     if-nez v10, :cond_21
+
+    const/16 v33, 0x20
+
+    const-string v34, "Applying Leica style model"
+
+    invoke-static/range {v33 .. v34}, Lorg/haotian/leicaport/CasProgressNotification;->update(ILjava/lang/String;)V
 
     invoke-static {}, Lcom/codex/leicaapp/LegendaryPostProcessor;->styleModelPath()Ljava/lang/String;
 
@@ -3249,6 +3339,12 @@
     move/from16 v27, v6
 
     invoke-static {}, Lcom/codex/leicaapp/LeicaProbe;->pWarmIn()V
+
+    const/16 v33, 0x5a
+
+    const-string v34, "Finishing Leica warm tone"
+
+    invoke-static/range {v33 .. v34}, Lorg/haotian/leicaport/CasProgressNotification;->update(ILjava/lang/String;)V
 
     invoke-static/range {v21 .. v29}, Lcom/codex/leicaapp/LegendaryPostProcessor;->applyWarmChecked(Landroid/graphics/Bitmap;Ljava/lang/String;FFFFFFF)Z
 
