@@ -8,7 +8,7 @@ The historical build8 profile at 4000×3000 measured 9,098 ms for style transfer
 
 Each row worker now creates a direct input/output tensor pair through public `OnnxTensor.createTensor(OrtEnvironment, FloatBuffer, long[])`, then calls public `OrtSession.run(Map, Map)` with `x6` and pinned `y`. The unchanged graph fills `[1,3,544,544]`. The worker reads that buffer with the existing sanity check and existing conversion/crop methods. This removes the per-tile Java output copy and reuses the input/output tensor objects across that worker's eight columns. Both tensors close when the row worker exits; each result closes after the synchronous run. The bundled `Result.close()` checks `ownedByResult` and does not close caller-owned pinned tensors.
 
-Tile rows still execute sequentially. A row uses the previous row's committed 16-pixel halo; parallelizing entire rows changes model input. The existing optional two column workers remain controlled by `ort_par2.flag`. No new worker/session concurrency is enabled.
+Tile rows still execute sequentially. The merged build15 source retains build13's input/output scratch arrays for the whole model session, shared with each sequential row worker; pinned tensors are created and closed per row. A row uses the previous row's committed 16-pixel halo; parallelizing entire rows changes model input. The existing optional two column workers remain controlled by `ort_par2.flag`. No new worker/session concurrency is enabled.
 
 ## Device validation switches
 
@@ -47,3 +47,9 @@ request that permission, open settings, or grant it through ADB; processing is
 unchanged if notifications are disabled. Verify a visible progress notification
 during a real shot and its removal after success and failure/source-preserving
 fallback before claiming the notification works on a particular ROM.
+
+## Build14 device results
+
+On cas, real 0.5× and 0.6× shots saved and decoded at 4032×3024. The captured 0.6× run logged `ORT_OK`, `CPU_MODEL_OK`, `ORIGINAL_CORE_OK`, `COLORFIX_TIMING tiles=48`, and used the pinned output path without setup/run failure. It measured style 7,780 ms, colorfix 206,355 ms, total 215,797 ms. This is a completed run, not a controlled speed comparison or the all-float comparison mode. The system exposed an active determinate `leica_processing` notification and removed it after completion.
+
+Build15 merges the previously published build13 allocation, worker-cleanup and FastMadrid scheduling changes with these pinned-output/progress changes. Build14 runtime results remain historical evidence; see the separate build15 validation record for checks of the merged source.

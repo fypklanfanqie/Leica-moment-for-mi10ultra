@@ -45,10 +45,12 @@
 
 .field private final mTy:I
 
+.field private mStageStartNs:J
+
 
 # direct methods
-.method constructor <init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;[J[B[B[B[BIILjava/util/concurrent/atomic/AtomicInteger;Ljava/util/concurrent/atomic/AtomicBoolean;Ljava/nio/FloatBuffer;)V
-    .registers 19
+.method constructor <init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;[J[B[B[B[BIILjava/util/concurrent/atomic/AtomicInteger;Ljava/util/concurrent/atomic/AtomicBoolean;Ljava/nio/FloatBuffer;[F[F)V
+    .registers 21
 
     .line 43
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -129,12 +131,30 @@
 
     .line 64
     :goto_0
-    const v0, 0x1b1800
-    new-array v0, v0, [F
+    move-object/from16 v0, p15
     iput-object v0, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mInputScratch:[F
-    const v1, 0xd8c00
-    new-array v1, v1, [F
+    move-object/from16 v1, p16
     iput-object v1, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mOutputScratch:[F
+    return-void
+.end method
+
+.method private startTileTiming()V
+    .registers 3
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    move-result-wide v0
+    iput-wide v0, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mStageStartNs:J
+    return-void
+.end method
+
+.method private markTileStage(I)V
+    .registers 9
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    move-result-wide v0
+    iget-wide v2, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mStageStartNs:J
+    sub-long v4, v0, v2
+    move v6, p1
+    invoke-static {v6, v4, v5}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->recordTileStage(IJ)V
+    iput-wide v0, p0, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->mStageStartNs:J
     return-void
 .end method
 
@@ -153,6 +173,8 @@
     const/4 v2, 0x0
 
     :try_start_0
+    invoke-direct {p0}, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->startTileTiming()V
+
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtimeNanos()J
 
     move-result-wide v10
@@ -181,6 +203,10 @@
     const/4 v4, 0x0
 
     invoke-static {v4, v12, v13}, Lorg/haotian/leicaport/CasOrtSupport;->tilePhase(IJ)V
+
+    # Both pinned and original runs contribute to the aggregate fill profile.
+    const/4 v9, 0x0
+    invoke-direct {p0, v9}, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->markTileStage(I)V
 
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtimeNanos()J
 
@@ -265,6 +291,10 @@
     move-result-object v4
 
     :tile_output_ready
+    # Include output retrieval in model-run timing on either public ORT API.
+    const/4 v9, 0x1
+    invoke-direct {p0, v9}, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->markTileStage(I)V
+
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtimeNanos()J
 
     move-result-wide v12
@@ -328,6 +358,8 @@
 
     .line 100
     invoke-static {}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->onColorfixTileDone()V
+    const/4 v9, 0x2
+    invoke-direct {p0, v9}, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->markTileStage(I)V
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_0
 

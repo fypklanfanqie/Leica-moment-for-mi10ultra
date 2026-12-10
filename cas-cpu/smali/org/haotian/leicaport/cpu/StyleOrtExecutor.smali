@@ -58,6 +58,12 @@
 
 .field private static volatile sTileTotal:I
 
+.field private static final sTileFillNs:Ljava/util/concurrent/atomic/AtomicLong;
+.field private static final sTileRunNs:Ljava/util/concurrent/atomic/AtomicLong;
+.field private static final sTileWriteNs:Ljava/util/concurrent/atomic/AtomicLong;
+.field private static sColorfixStartNs:J
+.field private static sColorfixReadyNs:J
+
 
 # direct methods
 .method static constructor <clinit>()V
@@ -108,6 +114,18 @@
     const/16 v0, 0x30
 
     sput v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileTotal:I
+
+    new-instance v0, Ljava/util/concurrent/atomic/AtomicLong;
+    invoke-direct {v0}, Ljava/util/concurrent/atomic/AtomicLong;-><init>()V
+    sput-object v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileFillNs:Ljava/util/concurrent/atomic/AtomicLong;
+
+    new-instance v0, Ljava/util/concurrent/atomic/AtomicLong;
+    invoke-direct {v0}, Ljava/util/concurrent/atomic/AtomicLong;-><init>()V
+    sput-object v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileRunNs:Ljava/util/concurrent/atomic/AtomicLong;
+
+    new-instance v0, Ljava/util/concurrent/atomic/AtomicLong;
+    invoke-direct {v0}, Ljava/util/concurrent/atomic/AtomicLong;-><init>()V
+    sput-object v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileWriteNs:Ljava/util/concurrent/atomic/AtomicLong;
 
     return-void
 .end method
@@ -3759,30 +3777,143 @@
     throw v0
 .end method
 
-.method private static runColorfixRow(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;[J[B[B[B[BLjava/nio/FloatBuffer;III)Z
-    .registers 33
+.method private static createColorfixScratch(I)[[F
+    .registers 4
+    const/4 v1, 0x4
+    new-array v0, v1, [[F
+    const v1, 0x1b1800
+    new-array v2, v1, [F
+    const/4 v1, 0x0
+    aput-object v2, v0, v1
+    const v1, 0xd8c00
+    new-array v2, v1, [F
+    const/4 v1, 0x1
+    aput-object v2, v0, v1
+    const/4 v1, 0x2
+    if-lt p0, v1, :scratch_done
+    const v1, 0x1b1800
+    new-array v2, v1, [F
+    const/4 v1, 0x2
+    aput-object v2, v0, v1
+    const v1, 0xd8c00
+    new-array v2, v1, [F
+    const/4 v1, 0x3
+    aput-object v2, v0, v1
+    :scratch_done
+    return-object v0
+.end method
 
-    .line 960
+.method private static resetColorfixTiming()V
+    .registers 3
+    const-wide/16 v1, 0x0
+    sget-object v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileFillNs:Ljava/util/concurrent/atomic/AtomicLong;
+    invoke-virtual {v0, v1, v2}, Ljava/util/concurrent/atomic/AtomicLong;->set(J)V
+    sget-object v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileRunNs:Ljava/util/concurrent/atomic/AtomicLong;
+    invoke-virtual {v0, v1, v2}, Ljava/util/concurrent/atomic/AtomicLong;->set(J)V
+    sget-object v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileWriteNs:Ljava/util/concurrent/atomic/AtomicLong;
+    invoke-virtual {v0, v1, v2}, Ljava/util/concurrent/atomic/AtomicLong;->set(J)V
+    sput-wide v1, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sColorfixReadyNs:J
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    move-result-wide v0
+    sput-wide v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sColorfixStartNs:J
+    return-void
+.end method
+
+.method private static markColorfixReady()V
+    .registers 2
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    move-result-wide v0
+    sput-wide v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sColorfixReadyNs:J
+    return-void
+.end method
+
+.method static recordTileStage(IJ)V
+    .registers 5
+    if-eqz p0, :stage_fill
+    const/4 v0, 0x1
+    if-eq p0, v0, :stage_run
+    sget-object v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileWriteNs:Ljava/util/concurrent/atomic/AtomicLong;
+    goto :record_stage
+    :stage_fill
+    sget-object v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileFillNs:Ljava/util/concurrent/atomic/AtomicLong;
+    goto :record_stage
+    :stage_run
+    sget-object v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileRunNs:Ljava/util/concurrent/atomic/AtomicLong;
+    :record_stage
+    invoke-virtual {v0, p1, p2}, Ljava/util/concurrent/atomic/AtomicLong;->addAndGet(J)J
+    return-void
+.end method
+
+.method private static logColorfixTiming()V
+    .registers 8
+    new-instance v0, Ljava/lang/StringBuilder;
+    const-string v1, "COLORFIX_PROFILE tiles="
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    sget-object v4, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileDone:Ljava/util/concurrent/atomic/AtomicInteger;
+    invoke-virtual {v4}, Ljava/util/concurrent/atomic/AtomicInteger;->get()I
+    move-result v7
+    invoke-virtual {v0, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-wide/32 v5, 0xf4240
+    const-string v1, " fillMs="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    sget-object v4, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileFillNs:Ljava/util/concurrent/atomic/AtomicLong;
+    invoke-virtual {v4}, Ljava/util/concurrent/atomic/AtomicLong;->get()J
+    move-result-wide v2
+    div-long/2addr v2, v5
+    invoke-virtual {v0, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v1, " runMs="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    sget-object v4, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileRunNs:Ljava/util/concurrent/atomic/AtomicLong;
+    invoke-virtual {v4}, Ljava/util/concurrent/atomic/AtomicLong;->get()J
+    move-result-wide v2
+    div-long/2addr v2, v5
+    invoke-virtual {v0, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v1, " writeMs="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    sget-object v4, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileWriteNs:Ljava/util/concurrent/atomic/AtomicLong;
+    invoke-virtual {v4}, Ljava/util/concurrent/atomic/AtomicLong;->get()J
+    move-result-wide v2
+    div-long/2addr v2, v5
+    invoke-virtual {v0, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v1, " prepareMs="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    sget-wide v2, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sColorfixReadyNs:J
+    sget-wide v4, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sColorfixStartNs:J
+    sub-long/2addr v2, v4
+    const-wide/32 v5, 0xf4240
+    div-long/2addr v2, v5
+    invoke-virtual {v0, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v1, " wallMs="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    move-result-wide v2
+    sget-wide v4, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sColorfixStartNs:J
+    sub-long/2addr v2, v4
+    const-wide/32 v5, 0xf4240
+    div-long/2addr v2, v5
+    invoke-virtual {v0, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "StyleOrtExecutor"
+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+    return-void
+.end method
+
+.method private static runColorfixRow(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;[J[B[B[B[BLjava/nio/FloatBuffer;III[[F)Z
+    .registers 39
+
     new-instance v0, Ljava/util/concurrent/atomic/AtomicInteger;
+    const/4 v1, 0x0
+    invoke-direct {v0, v1}, Ljava/util/concurrent/atomic/AtomicInteger;-><init>(I)V
+    new-instance v18, Ljava/util/concurrent/atomic/AtomicBoolean;
+    move-object/from16 v2, v18
+    invoke-direct {v2, v1}, Ljava/util/concurrent/atomic/AtomicBoolean;-><init>(Z)V
+    const/16 v20, 0x0
+    move-object/from16 v21, p13
 
-    const/4 v15, 0x0
-
-    invoke-direct {v0, v15}, Ljava/util/concurrent/atomic/AtomicInteger;-><init>(I)V
-
-    .line 961
-    new-instance v14, Ljava/util/concurrent/atomic/AtomicBoolean;
-
-    invoke-direct {v14, v15}, Ljava/util/concurrent/atomic/AtomicBoolean;-><init>(Z)V
-
-    move-object/from16 v18, v14
-
-    # No secondary worker/buffer exists until the optional branch allocates it.
-    const/16 v16, 0x0
-
-    # Allocate both per-worker tile scratch buffers before any worker starts.
-    new-instance v17, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;
-
-    move-object/from16 v1, v17
+    :try_start_row
+    new-instance v19, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;
+    move-object/from16 v1, v19
     move-object/from16 v2, p0
     move-object/from16 v3, p1
     move-object/from16 v4, p2
@@ -3797,98 +3928,76 @@
     move-object v13, v0
     move-object/from16 v14, v18
     move-object/from16 v15, p9
-    invoke-direct/range {v1 .. v15}, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;-><init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;[J[B[B[B[BIILjava/util/concurrent/atomic/AtomicInteger;Ljava/util/concurrent/atomic/AtomicBoolean;Ljava/nio/FloatBuffer;)V
+    const/16 v23, 0x0
+    aget-object v16, v21, v23
+    const/16 v23, 0x1
+    aget-object v17, v21, v23
+    invoke-direct/range {v1 .. v17}, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;-><init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;[J[B[B[B[BIILjava/util/concurrent/atomic/AtomicInteger;Ljava/util/concurrent/atomic/AtomicBoolean;Ljava/nio/FloatBuffer;[F[F)V
 
-    .line 963
     const/4 v1, 0x2
-
     move/from16 v2, p12
-
-    if-lt v2, v1, :cond_0
-
-    .line 964
-    new-instance v13, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;
-
-    move-object/from16 v19, v13
-
-    move-object v1, v13
-
+    if-lt v2, v1, :run_primary
+    new-instance v22, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;
+    move-object/from16 v1, v22
     move-object/from16 v2, p0
-
     move-object/from16 v3, p1
-
     move-object/from16 v4, p2
-
     move-object/from16 v5, p3
-
     move-object/from16 v6, p4
-
     move-object/from16 v7, p5
-
     move-object/from16 v8, p6
-
     move-object/from16 v9, p7
-
     move-object/from16 v10, p8
-
     move/from16 v11, p10
-
     move/from16 v12, p11
-
     move-object v13, v0
+    move-object/from16 v14, v18
+    const/4 v15, 0x0
+    const/16 v23, 0x2
+    aget-object v16, v21, v23
+    const/16 v23, 0x3
+    aget-object v17, v21, v23
+    invoke-direct/range {v1 .. v17}, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;-><init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;[J[B[B[B[BIILjava/util/concurrent/atomic/AtomicInteger;Ljava/util/concurrent/atomic/AtomicBoolean;Ljava/nio/FloatBuffer;[F[F)V
 
-    move-object/from16 v15, v16
-
-    invoke-direct/range {v1 .. v15}, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;-><init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;[J[B[B[B[BIILjava/util/concurrent/atomic/AtomicInteger;Ljava/util/concurrent/atomic/AtomicBoolean;Ljava/nio/FloatBuffer;)V
-
-    .line 967
     new-instance v1, Ljava/lang/Thread;
-
-    const-string v2, "OrtColorfixW2"
-
-    move-object/from16 v3, v19
-
-    invoke-direct {v1, v3, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
-
-    .line 968
+    move-object/from16 v2, v22
+    const-string v3, "OrtColorfixW2"
+    invoke-direct {v1, v2, v3}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
+    move-object/from16 v20, v1
     invoke-virtual {v1}, Ljava/lang/Thread;->start()V
 
-    move-object/from16 v16, v1
+    :run_primary
+    invoke-virtual/range {v19 .. v19}, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->run()V
+    :try_end_row
+    .catchall {:try_start_row .. :try_end_row} :row_failed
 
-    goto :goto_0
-
-    .line 963
-    :cond_0
-    const/4 v1, 0x0
-
-    move-object/from16 v16, v1
-
-    .line 970
-    :goto_0
-    .line 973
-    invoke-virtual/range {v17 .. v17}, Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;->run()V
-
-    .line 974
-    if-eqz v16, :cond_1
-
-    move-object/from16 v0, v16
-    move-object/from16 v1, v18
-    invoke-static {v0, v1}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->awaitWorker(Ljava/lang/Thread;Ljava/util/concurrent/atomic/AtomicBoolean;)V
-
-    .line 982
-    :cond_1
-    :goto_1
+    if-eqz v20, :row_joined
+    move-object/from16 v1, v20
+    move-object/from16 v2, v18
+    invoke-static {v1, v2}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->awaitWorker(Ljava/lang/Thread;Ljava/util/concurrent/atomic/AtomicBoolean;)V
+    :row_joined
     invoke-virtual/range {v18 .. v18}, Ljava/util/concurrent/atomic/AtomicBoolean;->get()Z
-
     move-result v0
-
     xor-int/lit8 v0, v0, 0x1
-
     return v0
+
+    # A started secondary worker must finish before its shared session closes.
+    :row_failed
+    move-exception v24
+    if-eqz v20, :row_rethrow
+    move-object/from16 v1, v20
+    move-object/from16 v2, v18
+    const/4 v3, 0x1
+    invoke-virtual {v2, v3}, Ljava/util/concurrent/atomic/AtomicBoolean;->set(Z)V
+    invoke-static {v1, v2}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->awaitWorker(Ljava/lang/Thread;Ljava/util/concurrent/atomic/AtomicBoolean;)V
+    :row_rethrow
+    throw v24
 .end method
 
 .method private static runColorfixSession(Ljava/lang/String;[B[BLjava/nio/FloatBuffer;)Z
-    .registers 27
+    .registers 28
+
+    invoke-static {}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->resetColorfixTiming()V
 
     .line 911
     sget-boolean v0, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sAllowXnn:Z
@@ -4035,6 +4144,11 @@
 
     sput v1, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sTileTotal:I
 
+    # Scratch arrays live for this session, rather than one row of eight tiles.
+    invoke-static {v14}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->createColorfixScratch(I)[[F
+    move-result-object v23
+    invoke-static {}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->markColorfixReady()V
+
     .line 938
     move v8, v15
 
@@ -4082,9 +4196,11 @@
 
     move v13, v14
 
-    invoke-static/range {v1 .. v13}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->runColorfixRow(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;[J[B[B[B[BLjava/nio/FloatBuffer;III)Z
+    move-object/from16 v14, v23
+    invoke-static/range {v1 .. v14}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->runColorfixRow(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;[J[B[B[B[BLjava/nio/FloatBuffer;III[[F)Z
 
     move-result v1
+    sget v14, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->sParWorkers:I
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
@@ -4132,6 +4248,7 @@
 
     .line 947
     :cond_1
+    invoke-static {}, Lorg/haotian/leicaport/cpu/StyleOrtExecutor;->logColorfixTiming()V
     move/from16 v22, v12
 
     .line 952
