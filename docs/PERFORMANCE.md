@@ -52,4 +52,8 @@ fallback before claiming the notification works on a particular ROM.
 
 On cas, real 0.5× and 0.6× shots saved and decoded at 4032×3024. The captured 0.6× run logged `ORT_OK`, `CPU_MODEL_OK`, `ORIGINAL_CORE_OK`, `COLORFIX_TIMING tiles=48`, and used the pinned output path without setup/run failure. It measured style 7,780 ms, colorfix 206,355 ms, total 215,797 ms. This is a completed run, not a controlled speed comparison or the all-float comparison mode. The system exposed an active determinate `leica_processing` notification and removed it after completion.
 
-Build15 merges the previously published build13 allocation, worker-cleanup and FastMadrid scheduling changes with these pinned-output/progress changes. Build14 runtime results remain historical evidence; see the separate build15 validation record for checks of the merged source.
+Build15 merges the previously published build13 allocation, worker-cleanup and FastMadrid scheduling changes with these pinned-output/progress changes. Its generated build report verifies the merged inputs, class inventory, unchanged entries, native/model hashes, signature and alignment. Build14 runtime results remain historical evidence.
+
+Build16 retains that performance configuration and changes CAS JPEG encoding to
+quality 100. No CPU frequency or worker-count increase is added. See
+[BUILD16.md](BUILD16.md) for the encoding policy and pending device checks.
