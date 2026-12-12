@@ -25,7 +25,8 @@ $cpuRoot = Join-Path $taskRoot 'cas-cpu'
 $dexTools = Join-Path $taskRoot 'Leica-Instant-for-haotian\tools\DexTools.java'
 $generatedCpuSources = @(
     (Join-Path $cpuRoot 'smali\org\haotian\leicaport\CasOrtSupport.smali'),
-    (Join-Path $cpuRoot 'smali\org\haotian\leicaport\CasProgressNotification.smali'))
+    (Join-Path $cpuRoot 'smali\org\haotian\leicaport\CasProgressNotification.smali'),
+    (Join-Path $cpuRoot 'smali\org\haotian\leicaport\CasHaptics.smali'))
 function Invoke-Checked([string]$Executable, [string[]]$Arguments) {
     & $Executable @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Executable failed with exit code $LASTEXITCODE" }
@@ -40,7 +41,7 @@ function Get-BuildSourceFiles {
     if ($IncludeCpu) {
         $files += @((Join-Path $cpuRoot 'Build.ps1'), (Join-Path $cpuRoot 'AssembleCpu.java'),
             (Join-Path $cpuRoot 'ort_manifest.json'), (Join-Path $PSScriptRoot 'DumpDexClasses.java'))
-        # Build.ps1 generates both Java adapters as Smali classes.
+        # Build.ps1 generates the Java adapters as Smali classes.
         $files += @(Get-ChildItem -LiteralPath (Join-Path $cpuRoot 'smali') -Filter '*.smali' -File -Recurse |
             Where-Object { $_.FullName -notin $generatedCpuSources } | ForEach-Object { $_.FullName })
         $files += @(Get-ChildItem -LiteralPath (Join-Path $cpuRoot 'src') -Filter '*.java' -File -Recurse | ForEach-Object { $_.FullName })

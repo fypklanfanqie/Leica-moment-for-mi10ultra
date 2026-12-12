@@ -12,6 +12,7 @@ BASE_SHA256 = "2cb062b7021b42e5ad284026d5f220d73057c38a2cbfe859f59783f48192b7bb"
 CPU_CLASSES = {
     b"Lorg/haotian/leicaport/CasOrtSupport;",
     b"Lorg/haotian/leicaport/CasProgressNotification;",
+    b"Lorg/haotian/leicaport/CasHaptics;",
     b"Lorg/haotian/leicaport/cpu/StyleOrtExecutor;",
     b"Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;",
     b"Lorg/haotian/leicaport/cpu/OrtModelAssets;",
@@ -104,7 +105,7 @@ def main():
     changes = {str(path.relative_to(args.patches)).replace("\\", "/"): path
                for path in args.patches.rglob("*") if path.is_file()
                and (path.name.endswith(".dex") or path.name.endswith(".so"))}
-    expected_changes = {"classes.dex", "classes11.dex", "classes12.dex", "classes14.dex", "classes17.dex",
+    expected_changes = {"classes.dex", "classes10.dex", "classes11.dex", "classes12.dex", "classes14.dex", "classes17.dex",
                         "lib/arm64-v8a/libm9base.so", "lib/arm64-v8a/libleica_fast.so",
                         "lib/arm64-v8a/libmonopan_runner.so"}
     if set(changes) != expected_changes:

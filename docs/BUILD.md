@@ -103,8 +103,8 @@ temporary stage instead of being published to `dist/`.
 
 The successful `*-build.json` report's `sources_sha256` contains those original
 input hashes, with `sources_captured_utc` and `sources_verified_unchanged`.
-`cas-cpu/smali/org/haotian/leicaport/CasOrtSupport.smali` and
-`CasProgressNotification.smali` are generated from their recorded Java sources
+`cas-cpu/smali/org/haotian/leicaport/CasOrtSupport.smali`,
+`CasProgressNotification.smali`, and `CasHaptics.smali` are generated from their recorded Java sources
 by the CPU build. Their digests are captured after assembly under
 `generated_sources_sha256` and checked before publication; they are excluded
 from the immutable input inventory. Keep the working tree unchanged throughout

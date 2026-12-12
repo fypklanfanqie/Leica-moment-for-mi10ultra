@@ -226,7 +226,7 @@
 
 
 .method public J7(IFF)Z
-    .registers 8
+    .registers 10
     const/16 v0, 0x100
     iget v1, p0, Lg9/h;->c:I
     if-ne v1, v0, :delegate_zoom
@@ -256,6 +256,58 @@
     const-string v0, "validated target"
     invoke-static {v0, p3, v1}, Lorg/haotian/leicaport/CasCompat;->traceZoom(Ljava/lang/String;FI)V
     if-ltz v1, :zoom_consumed
+
+    # Preserve h9/s.J7's focus handling for accepted zoom events, including
+    # same-sensor changes. Keep the validated target in v1 until reopen.
+    const/16 v3, 0x18
+    if-eqz p1, :cas_focus_event
+    if-eq p1, v3, :cas_focus_event
+    const/16 v3, 0x17
+    if-eq p1, v3, :cas_focus_event
+    const/4 v3, 0x6
+    if-eq p1, v3, :cas_focus_event
+    const/16 v3, 0x12
+    if-eq p1, v3, :cas_focus_event
+    const/16 v3, 0x10
+    if-eq p1, v3, :cas_focus_event
+    const/16 v3, 0x11
+    if-eq p1, v3, :cas_focus_event
+    const/4 v3, 0x4
+    if-ne p1, v3, :cas_focus_done
+    :cas_focus_event
+    invoke-virtual {v2}, Lcom/android/camera/module/r;->getCameraManager()Lj6/k;
+    move-result-object v0
+    invoke-interface {v0}, Lj6/k;->U()Z
+    move-result v3
+    if-eqz v3, :cas_focus_unlocked
+    const-string v4, "ImageZoomManager"
+    const-string v3, "onInterceptZoomingEvent: unlockAEAF by toggle or slider bar button."
+    const/4 v5, 0x0
+    new-array v5, v5, [Ljava/lang/Object;
+    invoke-static {v4, v3, v5}, Lcom/android/camera/log/Log;->d(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    invoke-interface {v0}, Lj6/k;->L()V
+    :cas_focus_unlocked
+    if-eqz p1, :cas_focus_toggle
+    const/16 v3, 0x18
+    if-ne p1, v3, :cas_focus_done
+    :cas_focus_toggle
+    invoke-interface {v0}, Lj6/k;->q0()Lu6/q;
+    move-result-object v0
+    if-eqz v0, :cas_focus_done
+    invoke-interface {v0}, Lu6/q;->n()Z
+    move-result v3
+    if-nez v3, :cas_focus_done
+    invoke-interface {v0}, Lu6/q;->S()Z
+    move-result v3
+    if-nez v3, :cas_focus_done
+    const-string v4, "ImageZoomManager"
+    const-string v3, "onInterceptZoomingEvent: restore continuous center focus by toggle button."
+    const/4 v5, 0x0
+    new-array v5, v5, [Ljava/lang/Object;
+    invoke-static {v4, v3, v5}, Lcom/android/camera/log/Log;->d(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    const/4 v3, 0x1
+    invoke-interface {v0, v3}, Lu6/q;->g(Z)V
+    :cas_focus_done
     invoke-virtual {v2}, Lcom/android/camera/module/r;->getActualCameraId()I
     move-result v3
     if-eq v1, v3, :zoom_consumed

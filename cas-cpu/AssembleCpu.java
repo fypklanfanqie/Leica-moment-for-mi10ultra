@@ -18,11 +18,11 @@ public final class AssembleCpu {
   SmaliBuilder assembler=new SmaliBuilder(29);
   List<Path> sources;
   try(var files=Files.walk(dir)){sources=files.filter(p->p.toString().endsWith(".smali")).sorted().toList();}
-  if(sources.size()!=5)throw new AssertionError("Expected three imported helpers, support, and progress notification");
+  if(sources.size()!=6)throw new AssertionError("Expected three imported helpers, support, progress notification, and CAS haptics");
   for(Path p:sources)if(!assembler.buildFile(p.toFile(),merged))throw new AssertionError(p);
   merged.writeTo(new FileDataStore(out.toFile()));
   var classes=DexTools.read(out);
-  Set<String> expected=Set.of("Lorg/haotian/leicaport/CasOrtSupport;","Lorg/haotian/leicaport/CasProgressNotification;","Lorg/haotian/leicaport/cpu/OrtModelAssets;","Lorg/haotian/leicaport/cpu/StyleOrtExecutor;","Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;");
+  Set<String> expected=Set.of("Lorg/haotian/leicaport/CasOrtSupport;","Lorg/haotian/leicaport/CasProgressNotification;","Lorg/haotian/leicaport/CasHaptics;","Lorg/haotian/leicaport/cpu/OrtModelAssets;","Lorg/haotian/leicaport/cpu/StyleOrtExecutor;","Lorg/haotian/leicaport/cpu/StyleOrtTileWorker;");
   if(!classes.keySet().equals(expected))throw new AssertionError("Unexpected class inventory "+classes.keySet());
   Set<String> forbidden=Set.of("Lcom/codex/leicaapp/Dbg;","Lcom/codex/leicaapp/Trace2;","Lcom/codex/leicaapp/HardwareCaps;");
   for(ClassDef c:classes.values())for(Method m:methods(c))if(m.getImplementation()!=null){
